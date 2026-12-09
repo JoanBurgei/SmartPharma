@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Add Medicine - SmartPharma</title>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                SmartPharma
+            </a>
+    
+            <div class="navbar-nav">
+                <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                <a class="nav-link" href="{% url 'medicine_list' %}">Medicines</a>
+                <!-- <a class="nav-link" href="{% url 'add_medicine' %}">Add Medicine</a> -->
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mt-5">
+    
+        <div class="card shadow-sm p-4">
+    
+            <h2 class="mb-4">Add New Medicine</h2>
+    
+            <form method="POST">
+                {% csrf_token %}
+    
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">
+                    Save Medicine
+                </button>
+                <a href="{% url 'medicine_list' %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f7fb;
+  font-family: Arial, sans-serif;
+}
+
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  background: #123c35;
+  color: white;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.brand-subtitle {
+  color: #c3d8d2;
+  font-size: 13px;
+  margin-bottom: 35px;
+}
+
+.nav-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: #d5e4df;
+  padding: 13px 15px;
+  border-radius: 7px;
+  margin-bottom: 7px;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #246b5d;
+  color: white;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 15px 5px 0;
+  border-top: 1px solid #47736b;
+  font-size: 13px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  background: white;
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e8ebef;
+}
+
+.topbar h5 {
+  margin-bottom: 4px;
+}
+
+.topbar small {
+  color: #7a8492;
+}
+
+.admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-circle {
+  width: 38px;
+  height: 38px;
+  background: #dceee9;
+  color: #123c35;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.dashboard-content {
+  padding: 30px;
+}
+
+.dashboard-content h2 {
+  font-weight: 700;
+  color: #24332f;
+}
+
+.stat-card,
+.dashboard-panel {
+  background: white;
+  padding: 24px;
+  border-radius: 10px;
+  border: 1px solid #edf0f3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.stat-card p {
+  color: #68746f;
+  margin-bottom: 12px;
+}
+
+.stat-card h2 {
+  font-size: 30px;
+  color: #176b58;
+}
+
+.stat-card small {
+  color: #8a9690;
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .nav-item {
+    width: auto;
+  }
+
+  .dashboard-content {
+    padding: 18px;
+  }
+}
