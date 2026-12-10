@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from 'react'
-
+import { apiFetch } from '../src/api'
 function Reports() {
     const [sales, setSales] = useState([])
     const [medicines, setMedicines] = useState([])
@@ -13,8 +12,8 @@ function Reports() {
             setError('')
 
             const [salesResponse, medicinesResponse] = await Promise.all([
-                fetch('/api/sales/'),
-                fetch('/api/medicines/'),
+                apiFetch('/api/sales/'),
+                apiFetch('/api/medicines/'),
             ])
 
             if (!salesResponse.ok || !medicinesResponse.ok) {

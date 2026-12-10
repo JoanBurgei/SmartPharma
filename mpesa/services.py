@@ -17,7 +17,7 @@ def get_access_token():
         url,
         auth=(
             settings.MPESA_CONSUMER_KEY,
-            settings.MPESA_CONSUMER_SECRET
+            settings.MPESA_CONSUMER_SECRET_KEY
         ),
         timeout=30
     )
@@ -64,10 +64,11 @@ def initiate_stk_push(phone_number, amount, account_reference, callback_url):
         else "CustomerPayBillOnline"
     )
 
-    url = (
-        "https://sandbox.safaricom.co.ke"
-        "/mpesa/stkpush/v1/processrequest"
-    )
+    if settings.MPESA_ENVIRONMENT == "sandbox":
+        base_url = "https://sandbox.safaricom.co.ke"
+    else:
+        base_url = "https://api.safaricom.co.ke"
+        url = f"{base_url}/mpesa/stkpush/v1/processrequest"
 
     headers = {
         "Authorization": f"Bearer {access_token}",
@@ -96,5 +97,4 @@ def initiate_stk_push(phone_number, amount, account_reference, callback_url):
     )
 
     response.raise_for_status()
-
     return response.json()

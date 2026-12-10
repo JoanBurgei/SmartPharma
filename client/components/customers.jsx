@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiFetch } from '../src/api'
 function Customers() {
     const [customers, setCustomers] = useState([])
     const [loading, setLoading] = useState(true)
@@ -15,7 +16,7 @@ function Customers() {
 
     const fetchCustomers = async () => {
         try {
-            const response = await fetch('/api/customers/')
+            const response = await apiFetch('/api/customers/')
             if (!response.ok) throw new Error('Could not load customers.')
 
             const data = await response.json()
@@ -37,7 +38,7 @@ function Customers() {
         setMessage('')
 
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 editingId
                     ? `/api/customers/${editingId}/`
                     : '/api/customers/',
@@ -88,7 +89,7 @@ function Customers() {
         setMessage('')
 
         try {
-            const response = await fetch(`/api/customers/${id}/`, {
+            const response = await apiFetch(`/api/customers/${id}/`, {
                 method: 'DELETE',
             })
 

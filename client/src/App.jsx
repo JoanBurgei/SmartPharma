@@ -2,11 +2,28 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import Customers from '../components/customers'
 import Reports from '../components/reports'
+import Login from '../components/login'
+import { apiFetch } from './api'
+import Medicines from '../components/medicine'
+import StockManagement from '../components/stockmanagement'
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [searchTerm, setSearchTerm] = useState('')
   const [medicines, setMedicines] = useState([])
+  const [showMedicineForm, setShowMedicineForm] = useState(false)
+  const [editingMedicineId, setEditingMedicineId] = useState(null)
+  const [medicineForm, setMedicineForm] = useState({
+    name: '',
+    description: '',
+    category: '',
+    manufacturer: '',
+    batch_number: '',
+    purchase_price: '',
+    selling_price: '',
+    quantity: '',
+    expiry_date: '',
+  })
   const [sales, setSales] = useState([])
   const [salesLoading, setSalesLoading] = useState(false)
   const [salesError, setSalesError] = useState('')
@@ -30,9 +47,104 @@ function App() {
   const [saleError, setSaleError] = useState('')
   const [savingSale, setSavingSale] = useState(false)
 
+  const [currentUser, setCurrentUser] = useState(
+    () => JSON.parse(localStorage.getItem('smartpharma_user')) || null
+  )
+
+  const handleLogin = (data) => {
+    localStorage.setItem('smartpharma_token', data.token)
+    localStorage.setItem('smartpharma_user', JSON.stringify({
+      username: data.username,
+      role: data.role
+    }))
+    setCurrentUser({
+      username: data.username,
+      role: data.role
+    })
+    setActivePage('Dashboard')
+  }
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem('smartpharma_token')
+    try {
+      await apiFetch('/api/auth/logout/', {
+        method: 'POST',
+        headers: {
+          Authorization: `Token ${token}`
+        }
+      })
+    } catch (error) {
+      console.error('Logout error:', error)
+    }
+    localStorage.removeItem('smartpharma_token')
+    localStorage.removeItem('smartpharma_user')
+    setCurrentUser(null)
+    setActivePage('Dashboard')
+  }
+  const handleMedicineSubmit = async (e) => {
+    e.preventDefault()
+
+    try {
+      const response = await apiFetch(
+        editingMedicineId
+          ? `/api/medicines/${editingMedicineId}/`
+          : '/api/medicines/',
+        {
+          method: editingMedicineId ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(medicineForm),
+        }
+      )
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(JSON.stringify(data))
+      }
+
+      alert(
+        editingMedicineId
+          ? 'Medicine updated successfully!'
+          : 'Medicine added successfully!'
+      )
+      setMedicineForm({
+        name: '',
+        description: '',
+        category: '',
+        manufacturer: '',
+        batch_number: '',
+        purchase_price: '',
+        selling_price: '',
+        quantity: '',
+        expiry_date: '',
+      })
+
+      setShowMedicineForm(false)
+      setEditingMedicineId(null)
+
+      const medicinesResponse = await apiFetch('/api/medicines/')
+      const medicinesData = await medicinesResponse.json()
+
+      setMedicines(
+        Array.isArray(medicinesData)
+          ? medicinesData
+          : medicinesData.results || []
+      )
+
+    } catch (error) {
+      alert('Could not add medicine: ' + error.message)
+    }
+  }
+
   // Fetch medicines from Django
   useEffect(() => {
-    fetch('/api/medicines/')
+    if (!currentUser) {
+      return
+    }
+    setLoading(true)
+    setError('')
+    apiFetch('/api/medicines/')
       .then((response) => {
         if (!response.ok) {
           throw new Error('Failed to load medicines')
@@ -47,7 +159,7 @@ function App() {
         setError(err.message)
         setLoading(false)
       })
-  }, [])
+  }, [currentUser])
   useEffect(() => {
     if (activePage === 'Sales') {
       fetchSales()
@@ -59,7 +171,7 @@ function App() {
     setSalesError('')
 
     try {
-      const response = await fetch('/api/sales/')
+      const response = await apiFetch('/api/sales/')
 
       if (!response.ok) {
         throw new Error('Failed to load sales history.')
@@ -83,7 +195,7 @@ function App() {
     setSavingStock(true)
 
     try {
-      const response = await fetch('/api/stock-receipts/', {
+      const response = await apiFetch('/api/stock-receipts/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -109,8 +221,7 @@ function App() {
         purchase_price: '',
         expiry_date: '',
       })
-
-      const medicinesResponse = await fetch('/api/medicines/')
+      const medicinesResponse = await apiFetch('/api/medicines/')
       const medicinesData = await medicinesResponse.json()
 
       setMedicines(
@@ -202,7 +313,7 @@ function App() {
     setSavingSale(true)
 
     try {
-      const response = await fetch('/api/sales/', {
+      const response = await apiFetch('/api/sales/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -228,7 +339,7 @@ function App() {
       setSaleCart([])
       await fetchSales()
 
-      const medicinesResponse = await fetch('/api/medicines/')
+      const medicinesResponse = await apiFetch('/api/medicines/')
       const medicinesData = await medicinesResponse.json()
       setMedicines(
         Array.isArray(medicinesData)
@@ -272,13 +383,13 @@ function App() {
   const menuItems = [
     'Dashboard',
     'Medicines',
-    'Stock Management',
+    ...(currentUser?.role === 'Administrator'
+      ? ['Stock Management', 'Reports']
+      : []),
     'Sales',
     'Customers',
-    'Reports',
     'M-Pesa Payments',
   ]
-
   const stats = [
     {
       title: 'Total Medicines',
@@ -301,7 +412,9 @@ function App() {
       description: 'Require attention',
     },
   ]
-
+  if (!currentUser) {
+    return <Login onLogin={handleLogin} />
+  }
   return (
     <div className="app-container">
       <aside className="sidebar">
@@ -319,10 +432,21 @@ function App() {
             </button>
           ))}
         </nav>
+        {currentUser && (
+          <div className="sidebar-footer">
+            <div className="mb-2">
+              <strong>{currentUser.username}</strong>
+              <div className="small text-white">{currentUser.role}</div>
+            </div>
 
-        <div className="sidebar-footer">
-          Pharmacy Admin
-        </div>
+            <button
+              className="btn btn-outline-danger btn-sm w-100"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </div>
+        )}
       </aside>
 
       <main className="main-content">
@@ -343,7 +467,6 @@ function App() {
           {/* <p className="text-muted">
             Manage your pharmacy operations from one place.
           </p> */}
-
           {activePage === 'Dashboard' ? (
             <>
               {loading && <p>Loading pharmacy information...</p>}
@@ -382,192 +505,7 @@ function App() {
             </>
 
           ) : activePage === 'Medicines' ? (
-            <div className="dashboard-panel mt-4">
-
-              <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-                <h5>Medicine Inventory</h5>
-
-                <input
-                  type="text"
-                  className="form-control"
-                  style={{ maxWidth: '300px' }}
-                  placeholder="Search medicine..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-
-              {loading ? (
-                <p>Loading medicines...</p>
-              ) : error ? (
-                <p className="text-danger">{error}</p>
-              ) : (
-                <div className="table-responsive">
-                  <table className="table table-hover align-middle">
-                    <thead className="table-light">
-                      <tr>
-                        <th>Medicine</th>
-                        <th>Category</th>
-                        <th>Batch Number</th>
-                        <th>Selling Price</th>
-                        <th>Quantity</th>
-                        <th>Expiry Date</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {filteredMedicines.map((medicine) => (
-                        <tr key={medicine.id}>
-                          <td>{medicine.name}</td>
-                          <td>{medicine.category}</td>
-                          <td>{medicine.batch_number}</td>
-                          <td>KSh {medicine.selling_price}</td>
-                          <td>{medicine.quantity}</td>
-                          <td>{medicine.expiry_date}</td>
-                          <td>
-                            {Number(medicine.quantity) <= 10 ? (
-                              <span className="badge bg-danger">
-                                Low Stock
-                              </span>
-                            ) : (
-                              <span className="badge bg-success">
-                                In Stock
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-
-                      {filteredMedicines.length === 0 && (
-                        <tr>
-                          <td colSpan="7" className="text-center">
-                            No medicines found.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          ) : activePage === 'Stock Management' ? (
-            <div className="dashboard-panel mt-4">
-              <h5>Receive New Stock</h5>
-              <p className="text-muted">
-                Record new medicine stock received by the pharmacy.
-              </p>
-
-              {stockMessage && (
-                <div className="alert alert-success">
-                  {stockMessage}
-                </div>
-              )}
-
-              {stockError && (
-                <div className="alert alert-danger">
-                  {stockError}
-                </div>
-              )}
-
-              <form onSubmit={handleStockSubmit}>
-                <div className="mb-3">
-                  <label className="form-label">Medicine</label>
-                  <select
-                    className="form-select"
-                    value={stockForm.medicine}
-                    onChange={(e) =>
-                      setStockForm({
-                        ...stockForm,
-                        medicine: e.target.value,
-                      })
-                    }
-                    required
-                  >
-                    <option value="">Select medicine</option>
-                    {medicines.map((medicine) => (
-                      <option key={medicine.id} value={medicine.id}>
-                        {medicine.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">Batch Number</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={stockForm.batch_number}
-                    onChange={(e) =>
-                      setStockForm({
-                        ...stockForm,
-                        batch_number: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">Quantity Received</label>
-                  <input
-                    type="number"
-                    min="1"
-                    className="form-control"
-                    value={stockForm.quantity_received}
-                    onChange={(e) =>
-                      setStockForm({
-                        ...stockForm,
-                        quantity_received: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">Purchase Price</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    className="form-control"
-                    value={stockForm.purchase_price}
-                    onChange={(e) =>
-                      setStockForm({
-                        ...stockForm,
-                        purchase_price: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">Expiry Date</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    value={stockForm.expiry_date}
-                    onChange={(e) =>
-                      setStockForm({
-                        ...stockForm,
-                        expiry_date: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn btn-success"
-                  disabled={savingStock}>
-                  {savingStock ? 'Saving...' : 'Save Stock'}
-                </button>
-              </form>
-            </div>
+            <Medicines currentUser={currentUser} />
 
           ) : activePage === 'Sales' ? (
             <div className="dashboard-panel mt-4">
@@ -739,6 +677,8 @@ function App() {
             <Customers />
           ) : activePage === 'Reports' ? (
             <Reports />
+          ) : activePage === 'Stock Management' ? (
+            <StockManagement />
           ) : (
             <div className="dashboard-panel mt-4">
               <h5>{activePage}</h5>
