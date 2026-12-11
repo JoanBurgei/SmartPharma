@@ -1,3 +1,6 @@
+const API_BASE_URL = import.meta.env.DEV
+    ? ''
+    : 'https://smartpharma-wgyj.onrender.com'
 export const apiFetch = (url, options = {}) => {
     const token = localStorage.getItem('smartpharma_token')
     const headers = {
@@ -6,7 +9,10 @@ export const apiFetch = (url, options = {}) => {
     if (token) {
         headers.Authorization = `Token ${token}`
     }
-    return fetch(url, {
+    const apiUrl = url.startsWith('http')
+        ? url
+        : `${API_BASE_URL}${url}`
+    return fetch(apiUrl, {
         ...options,
         headers,
     })

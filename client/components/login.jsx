@@ -1,5 +1,5 @@
-
 import { useState } from 'react'
+import { apiFetch } from '../src/api'
 function Login({ onLogin }) {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
@@ -10,20 +10,17 @@ function Login({ onLogin }) {
         setError('')
         setLoading(true)
         try {
-            const response = await fetch('/api/auth/login/', {
+            const response = await apiFetch('/api/auth/login/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ username, password }),
             })
-
             const data = await response.json()
-
             if (!response.ok) {
                 throw new Error(data.error || data.non_field_errors?.[0] || 'Login failed.')
             }
-
             onLogin(data)
         } catch (err) {
             setError(err.message)
@@ -38,11 +35,8 @@ function Login({ onLogin }) {
                     <h2 className="fw-bold">SmartPharma</h2>
                     <p className="text-muted">Pharmacy Management System</p>
                 </div>
-
                 <h5 className="mb-3">Sign in to your account</h5>
-
                 {error && <div className="alert alert-danger">{error}</div>}
-
                 <form onSubmit={handleSubmit}>
                     <div className="mb-3">
                         <label className="form-label">Username</label>
@@ -53,7 +47,6 @@ function Login({ onLogin }) {
                             required
                         />
                     </div>
-
                     <div className="mb-3">
                         <label className="form-label">Password</label>
                         <input
@@ -64,7 +57,6 @@ function Login({ onLogin }) {
                             required
                         />
                     </div>
-
                     <button className="btn btn-primary w-100" disabled={loading}>
                         {loading ? 'Signing in...' : 'Login'}
                     </button>
@@ -73,5 +65,4 @@ function Login({ onLogin }) {
         </div>
     )
 }
-
 export default Login
