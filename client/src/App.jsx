@@ -6,11 +6,45 @@ import Login from '../components/login'
 import { apiFetch } from './api'
 import Medicines from '../components/medicine'
 import StockManagement from '../components/stockmanagement'
+import MpesaPayments from '../components/mpesapayments'
+import Sales from '../components/sales'
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [searchTerm, setSearchTerm] = useState('')
   const [medicines, setMedicines] = useState([])
+  const totalMedicines = medicines.length
+  const stats = [
+    {
+      title: 'Total Medicines',
+      value: medicines.length,
+      description: 'Different medicines registered',
+    },
+    {
+      title: 'Total Stock',
+      value: medicines.reduce(
+        (total, medicine) => total + Number(medicine.quantity || 0),
+        0
+      ),
+      description: 'Units currently in inventory',
+    },
+    {
+      title: 'Low Stock',
+      value: medicines.filter(
+        medicine => Number(medicine.quantity) <= 10
+      ).length,
+      description: 'Medicines needing restocking',
+    },
+    {
+      title: 'Expired Medicines',
+      value: medicines.filter(
+        medicine =>
+          medicine.expiry_date &&
+          new Date(medicine.expiry_date) < new Date()
+      ).length,
+      description: 'Medicines past their expiry date',
+    },
+  ]
   const [showMedicineForm, setShowMedicineForm] = useState(false)
   const [editingMedicineId, setEditingMedicineId] = useState(null)
   const [medicineForm, setMedicineForm] = useState({
@@ -25,11 +59,12 @@ function App() {
     expiry_date: '',
   })
   const [sales, setSales] = useState([])
+  const [paymentMethod, setPaymentMethod] = useState('CASH')
+  const [mpesaPhone, setMpesaPhone] = useState('')
   const [salesLoading, setSalesLoading] = useState(false)
   const [salesError, setSalesError] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
   const [stockForm, setStockForm] = useState({
     medicine: '',
     batch_number: '',
@@ -46,11 +81,19 @@ function App() {
   const [saleMessage, setSaleMessage] = useState('')
   const [saleError, setSaleError] = useState('')
   const [savingSale, setSavingSale] = useState(false)
-
   const [currentUser, setCurrentUser] = useState(
     () => JSON.parse(localStorage.getItem('smartpharma_user')) || null
   )
-
+  const menuItems = [
+    'Dashboard',
+    'Medicines',
+    ...(currentUser?.role === 'Administrator'
+      ? ['Stock Management', 'Reports']
+      : []),
+    'Sales',
+    'Customers',
+    'M-Pesa Payments',
+  ]
   const handleLogin = (data) => {
     localStorage.setItem('smartpharma_token', data.token)
     localStorage.setItem('smartpharma_user', JSON.stringify({
@@ -63,7 +106,6 @@ function App() {
     })
     setActivePage('Dashboard')
   }
-
   const handleLogout = async () => {
     const token = localStorage.getItem('smartpharma_token')
     try {
@@ -83,7 +125,6 @@ function App() {
   }
   const handleMedicineSubmit = async (e) => {
     e.preventDefault()
-
     try {
       const response = await apiFetch(
         editingMedicineId
@@ -98,11 +139,9 @@ function App() {
         }
       )
       const data = await response.json()
-
       if (!response.ok) {
         throw new Error(JSON.stringify(data))
       }
-
       alert(
         editingMedicineId
           ? 'Medicine updated successfully!'
@@ -119,24 +158,19 @@ function App() {
         quantity: '',
         expiry_date: '',
       })
-
       setShowMedicineForm(false)
       setEditingMedicineId(null)
-
       const medicinesResponse = await apiFetch('/api/medicines/')
       const medicinesData = await medicinesResponse.json()
-
       setMedicines(
         Array.isArray(medicinesData)
           ? medicinesData
           : medicinesData.results || []
       )
-
     } catch (error) {
       alert('Could not add medicine: ' + error.message)
     }
   }
-
   // Fetch medicines from Django
   useEffect(() => {
     if (!currentUser) {
@@ -169,16 +203,12 @@ function App() {
   const fetchSales = async () => {
     setSalesLoading(true)
     setSalesError('')
-
     try {
       const response = await apiFetch('/api/sales/')
-
       if (!response.ok) {
         throw new Error('Failed to load sales history.')
       }
-
       const data = await response.json()
-
       setSales(Array.isArray(data) ? data : data.results || [])
     } catch (error) {
       setSalesError(error.message)
@@ -186,14 +216,11 @@ function App() {
       setSalesLoading(false)
     }
   }
-
   const handleStockSubmit = async (e) => {
     e.preventDefault()
-
     setStockMessage('')
     setStockError('')
     setSavingStock(true)
-
     try {
       const response = await apiFetch('/api/stock-receipts/', {
         method: 'POST',
@@ -207,13 +234,10 @@ function App() {
         }),
       })
       const data = await response.json()
-
       if (!response.ok) {
         throw new Error(JSON.stringify(data))
       }
-
       setStockMessage('Stock received successfully!')
-
       setStockForm({
         medicine: '',
         batch_number: '',
@@ -223,20 +247,17 @@ function App() {
       })
       const medicinesResponse = await apiFetch('/api/medicines/')
       const medicinesData = await medicinesResponse.json()
-
       setMedicines(
         Array.isArray(medicinesData)
           ? medicinesData
           : medicinesData.results || []
       )
-
     } catch (err) {
       setStockError(err.message)
     } finally {
       setSavingStock(false)
     }
   }
-
   // Add medicine to sale cart
   const handleAddToCart = () => {
     const medicine = medicines.find(
@@ -293,125 +314,105 @@ function App() {
         },
       ]
     })
-
     setSelectedMedicine('')
     setSaleQuantity(1)
   }
-
-  // Submit cash sale to Django
+  // Submit cash or M-Pesa sale to Django
   const handleSaleSubmit = async (e) => {
     e.preventDefault()
-
     setSaleMessage('')
     setSaleError('')
-
     if (saleCart.length === 0) {
       setSaleError('Add at least one medicine to the sale.')
       return
     }
-
+    if (paymentMethod === 'MPESA' && !mpesaPhone.trim()) {
+      setSaleError('Enter the customer\'s M - Pesa phone number.')
+      return
+    }
     setSavingSale(true)
-
     try {
+      // First, create the sale in Django
       const response = await apiFetch('/api/sales/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          payment_method: 'CASH',
+          payment_method: paymentMethod,
           items: saleCart.map((item) => ({
             medicine: item.medicine,
             quantity: item.quantity,
           })),
         }),
       })
-
-      const data = await response.json()
+      const saleData = await response.json()
       if (!response.ok) {
-        throw new Error(JSON.stringify(data))
+        throw new Error(JSON.stringify(saleData))
       }
+      // If M-Pesa was selected, initiate STK Push
+      if (paymentMethod === 'MPESA') {
+        const mpesaResponse = await apiFetch(
+          `/mpesa/stk-push/${saleData.id}/`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              phone_number: mpesaPhone.trim(),
+            }),
+          }
+        )
 
-      const totalAmount = Number(data.total_amount)
-      setSaleMessage(
-        `Sale #${data.id} completed successfully! Total: KSh ${totalAmount.toFixed(2)}`
-      )
-      setSaleCart([])
-      await fetchSales()
+        const mpesaData = await mpesaResponse.json()
 
-      const medicinesResponse = await apiFetch('/api/medicines/')
-      const medicinesData = await medicinesResponse.json()
-      setMedicines(
-        Array.isArray(medicinesData)
-          ? medicinesData
-          : medicinesData.results || []
-      )
+        if (
+          !mpesaResponse.ok ||
+          String(mpesaData.ResponseCode) !== '0'
+        ) {
+          throw new Error(
+            mpesaData.error ||
+            mpesaData.ResponseDescription ||
+            'Could not initiate M-Pesa payment.'
+          )
+        }
+
+        setSaleMessage(
+          `M-Pesa payment request sent for Sale #${saleData.id}. Ask the customer to check their phone and enter their M-Pesa PIN.`
+        )
+
+        setSaleCart([])
+        setMpesaPhone('')
+        setPaymentMethod('CASH')
+
+        await fetchSales()
+      } else {
+        // Existing cash sale process
+        const totalAmount = Number(saleData.total_amount)
+
+        setSaleMessage(
+          `Sale #${saleData.id} completed successfully! Total: KSh ${totalAmount.toFixed(2)}`
+        )
+
+        setSaleCart([])
+        await fetchSales()
+
+        const medicinesResponse = await apiFetch('/api/medicines/')
+        const medicinesData = await medicinesResponse.json()
+
+        setMedicines(
+          Array.isArray(medicinesData)
+            ? medicinesData
+            : medicinesData.results || []
+        )
+      }
     } catch (err) {
       setSaleError(err.message)
     } finally {
       setSavingSale(false)
     }
   }
-  // Calculate sale total
-  const saleTotal = saleCart.reduce(
-    (total, item) => total + item.selling_price * item.quantity,
-    0
-  )
-  // Calculate dashboard statistics
-  const totalMedicines = medicines.length
-
-  const filteredMedicines = medicines.filter((medicine) =>
-    medicine.name.toLowerCase().includes(searchTerm.toLowerCase())
-  )
-
-  const totalStock = medicines.reduce(
-    (total, medicine) => total + Number(medicine.quantity || 0),
-    0
-  )
-
-  const lowStock = medicines.filter(
-    (medicine) => Number(medicine.quantity) <= 10
-  ).length
-
-  const expiredMedicines = medicines.filter(
-    (medicine) => medicine.expiry_date &&
-      new Date(medicine.expiry_date) < new Date(
-        new Date().toDateString()
-      )
-  ).length
-
-  const menuItems = [
-    'Dashboard',
-    'Medicines',
-    ...(currentUser?.role === 'Administrator'
-      ? ['Stock Management', 'Reports']
-      : []),
-    'Sales',
-    'Customers',
-    'M-Pesa Payments',
-  ]
-  const stats = [
-    {
-      title: 'Total Medicines',
-      value: totalMedicines,
-      description: 'Registered medicines',
-    },
-    {
-      title: 'Total Stock',
-      value: totalStock,
-      description: 'Units available',
-    },
-    {
-      title: 'Low Stock',
-      value: lowStock,
-      description: 'Medicines needing restock',
-    },
-    {
-      title: 'Expired Medicines',
-      value: expiredMedicines,
-      description: 'Require attention',
-    },
-  ]
   if (!currentUser) {
     return <Login onLogin={handleLogin} />
   }
@@ -448,7 +449,6 @@ function App() {
           </div>
         )}
       </aside>
-
       <main className="main-content">
         <header className="topbar">
           <div>
@@ -470,11 +470,9 @@ function App() {
           {activePage === 'Dashboard' ? (
             <>
               {loading && <p>Loading pharmacy information...</p>}
-
               {error && (
                 <p className="text-danger">{error}</p>
               )}
-
               {!loading && !error && (
                 <>
                   <div className="row g-4 mt-2">
@@ -488,7 +486,6 @@ function App() {
                       </div>
                     ))}
                   </div>
-
                   <div className="dashboard-panel mt-4">
                     <h5>Welcome to SmartPharma</h5>
                     <p>
@@ -496,7 +493,7 @@ function App() {
                       system is ready for development.
                     </p>
                     <p>
-                      Your system currently has {totalMedicines}
+                      Your system currently has {medicines.length}
                       registered medicine records.
                     </p>
                   </div>
@@ -506,179 +503,16 @@ function App() {
 
           ) : activePage === 'Medicines' ? (
             <Medicines currentUser={currentUser} />
-
           ) : activePage === 'Sales' ? (
-            <div className="dashboard-panel mt-4">
-              <h5>Create New Sale</h5>
-
-              {saleMessage && (
-                <div className="alert alert-success">{saleMessage}</div>
-              )}
-
-              {saleError && (
-                <div className="alert alert-danger">{saleError}</div>
-              )}
-
-              <div className="row g-3 align-items-end mb-4">
-                <div className="col-md-6">
-                  <label className="form-label">Select Medicine</label>
-                  <select
-                    className="form-select"
-                    value={selectedMedicine}
-                    onChange={(e) => setSelectedMedicine(e.target.value)}
-                  >
-                    <option value="">Choose medicine</option>
-                    {medicines.map((medicine) => (
-                      <option
-                        key={medicine.id}
-                        value={medicine.id}
-                        disabled={Number(medicine.quantity) <= 0}
-                      >
-                        {medicine.name} — {medicine.quantity} available
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="col-md-3">
-                  <label className="form-label">Quantity</label>
-                  <input
-                    type="number"
-                    min="1"
-                    className="form-control"
-                    value={saleQuantity}
-                    onChange={(e) => setSaleQuantity(e.target.value)}
-                  />
-                </div>
-
-                <div className="col-md-3">
-                  <button
-                    type="button"
-                    className="btn btn-success w-100"
-                    onClick={handleAddToCart}
-                  >
-                    Add to Sale
-                  </button>
-                </div>
-              </div>
-
-              <h5 className="mb-3">Sale Items</h5>
-
-              <div className="table-responsive">
-                <table className="table table-hover align-middle">
-                  <thead className="table-light">
-                    <tr>
-                      <th>Medicine</th>
-                      <th>Unit Price</th>
-                      <th>Quantity</th>
-                      <th>Subtotal</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {saleCart.map((item) => (
-                      <tr key={item.medicine}>
-                        <td>{item.name}</td>
-                        <td>KSh {item.selling_price.toFixed(2)}</td>
-                        <td>{item.quantity}</td>
-                        <td>
-                          KSh {(item.selling_price * item.quantity).toFixed(2)}
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() =>
-                              setSaleCart((current) =>
-                                current.filter(
-                                  (cartItem) =>
-                                    cartItem.medicine !== item.medicine
-                                )
-                              )
-                            }
-                          >
-                            Remove
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-
-                    {saleCart.length === 0 && (
-                      <tr>
-                        <td colSpan="5" className="text-center text-muted">
-                          No medicines added yet.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="d-flex justify-content-between align-items-center mt-4">
-                <h5>Total: KSh {saleTotal.toFixed(2)}</h5>
-
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={savingSale || saleCart.length === 0}
-                  onClick={handleSaleSubmit}
-                >
-                  {savingSale ? 'Processing...' : 'Complete Cash Sale'}
-                </button>
-              </div>
-
-              {/* SALES HISTORY */}
-              <div className="dashboard-panel mt-4">
-                <h5 className="mb-3">Sales History</h5>
-
-                {salesLoading ? (
-                  <p>Loading sales history...</p>
-                ) : salesError ? (
-                  <p className="text-danger">{salesError}</p>
-                ) : sales.length === 0 ? (
-                  <p>No sales recorded yet.</p>
-                ) : (
-                  <div className="table-responsive">
-                    <table className="table table-hover">
-                      <thead>
-                        <tr>
-                          <th>Sale ID</th>
-                          <th>Date</th>
-                          <th>Items</th>
-                          <th>Payment Method</th>
-                          <th>Status</th>
-                          <th>Total</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {sales.map((sale) => (
-                          <tr key={sale.id}>
-                            <td>#{sale.id}</td>
-                            <td>
-                              {new Date(sale.created_at).toLocaleString()}
-                            </td>
-                            <td>{sale.items.length}</td>
-                            <td>{sale.payment_method}</td>
-                            <td>{sale.payment_status}</td>
-                            <td>
-                              KSh {Number(sale.total_amount).toFixed(2)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </div>
+            <Sales />
           ) : activePage === 'Customers' ? (
             <Customers />
           ) : activePage === 'Reports' ? (
             <Reports />
           ) : activePage === 'Stock Management' ? (
             <StockManagement />
+          ) : activePage === 'M-Pesa Payments' ? (
+            <MpesaPayments />
           ) : (
             <div className="dashboard-panel mt-4">
               <h5>{activePage}</h5>

@@ -1,17 +1,14 @@
 
 import { useState } from 'react'
-
 function Login({ onLogin }) {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
-
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
         setLoading(true)
-
         try {
             const response = await fetch('/api/auth/login/', {
                 method: 'POST',
@@ -34,7 +31,6 @@ function Login({ onLogin }) {
             setLoading(false)
         }
     }
-
     return (
         <div className="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light">
             <div className="card shadow border-0 p-4" style={{ width: '100%', maxWidth: '420px' }}>
