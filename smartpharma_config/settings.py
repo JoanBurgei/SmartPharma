@@ -172,9 +172,11 @@ REST_FRAMEWORK = {
     ],
 }
 CORS_ALLOWED_ORIGINS = [
-    'https://smartpharma-frontend-6jhb.onrender.com',
+    'https://smartpharma-frontend-new.onrender.com',
     'http://localhost:5173',
 ]
+
 CSRF_TRUSTED_ORIGINS = [
-    'https://smartpharma-frontend-6jhb.onrender.com',
+    'https://smartpharma-frontend-new.onrender.com',
+    'http://localhost:5173',
 ]
