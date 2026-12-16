@@ -1,6 +1,6 @@
 const API_BASE_URL = import.meta.env.DEV
     ? ''
-    : 'https://smartpharma-wgyj.onrender.com'
+    : 'https://smartpharma-backend-new.onrender.com'
 export const apiFetch = (url, options = {}) => {
     const token = localStorage.getItem('smartpharma_token')
     const headers = {
