@@ -1,0 +1,92 @@
+[
+{
+  "model": "pharmacy.medicine",
+  "pk": 1,
+  "fields": {
+    "name": "Paracetamol",
+    "description": "Used to relieve pain and reduce fever",
+    "category": "Painkiller",
+    "manufacturer": "Generic Pharma",
+    "batch_number": "PCM001",
+    "purchase_price": "50.00",
+    "selling_price": "70.00",
+    "quantity": 75,
+    "expiry_date": "2028-12-31"
+  }
+},
+{
+  "model": "pharmacy.medicine",
+  "pk": 2,
+  "fields": {
+    "name": "Cetrizine",
+    "description": "Antihistamine used to relieve allergy symptoms such as sneezing, runny nose and itching.",
+    "category": "Antihistamine",
+    "manufacturer": "Albion Laborities",
+    "batch_number": "CET001",
+    "purchase_price": "30.00",
+    "selling_price": "50.00",
+    "quantity": 26,
+    "expiry_date": "2028-12-31"
+  }
+},
+{
+  "model": "pharmacy.medicine",
+  "pk": 3,
+  "fields": {
+    "name": "Piriton",
+    "description": "Antihistamine used to relieve allergy symptoms such as sneezing, runny nose and itching.",
+    "category": "Antihistamine",
+    "manufacturer": "Sinish pharmacy",
+    "batch_number": "PIR001",
+    "purchase_price": "40.00",
+    "selling_price": "60.00",
+    "quantity": 29,
+    "expiry_date": "2028-12-31"
+  }
+},
+{
+  "model": "pharmacy.medicine",
+  "pk": 4,
+  "fields": {
+    "name": "Flagyl 400mg Tablets",
+    "description": "Metronidazole for bacterial and protozoal infections",
+    "category": "Antimicrobial",
+    "manufacturer": "Sanofi",
+    "batch_number": "FLG-2606",
+    "purchase_price": "120.00",
+    "selling_price": "180.00",
+    "quantity": 136,
+    "expiry_date": "2027-12-31"
+  }
+},
+{
+  "model": "pharmacy.medicine",
+  "pk": 5,
+  "fields": {
+    "name": "Vitamin C 500mg Tablets",
+    "description": "Vitamin C supplement",
+    "category": "Vitamin / Supplement",
+    "manufacturer": "Dawa Ltd",
+    "batch_number": "VTC-2612",
+    "purchase_price": "100.00",
+    "selling_price": "160.00",
+    "quantity": 10,
+    "expiry_date": "2028-08-28"
+  }
+},
+{
+  "model": "pharmacy.medicine",
+  "pk": 7,
+  "fields": {
+    "name": "Omeprazole 20mg Capsules",
+    "description": "Reduces stomach acid",
+    "category": "Antacid / PPI",
+    "manufacturer": "Dawa Ltd",
+    "batch_number": "OMP-2600",
+    "purchase_price": "200.00",
+    "selling_price": "290.00",
+    "quantity": 120,
+    "expiry_date": "2028-12-31"
+  }
+}
+]
