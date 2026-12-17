@@ -1,0 +1,610 @@
+[
+{
+  "model": "pharmacy.stockreceipt",
+  "pk": 1,
+  "fields": {
+    "medicine": 1,
+    "batch_number": "PCM002",
+    "quantity_received": 50,
+    "purchase_price": "45.00",
+    "expiry_date": "2029-06-30",
+    "received_at": "2026-12-02T06:41:10.247Z"
+  }
+},
+{
+  "model": "pharmacy.stockreceipt",
+  "pk": 2,
+  "fields": {
+    "medicine": 1,
+    "batch_number": "BATCH-TEST-001",
+    "quantity_received": 20,
+    "purchase_price": "40.00",
+    "expiry_date": "2028-12-31",
+    "received_at": "2026-12-07T07:01:16.723Z"
+  }
+},
+{
+  "model": "pharmacy.stockreceipt",
+  "pk": 3,
+  "fields": {
+    "medicine": 1,
+    "batch_number": "BATCH-TEST-002",
+    "quantity_received": 10,
+    "purchase_price": "40.00",
+    "expiry_date": "2028-12-31",
+    "received_at": "2026-12-07T14:05:31.848Z"
+  }
+},
+{
+  "model": "pharmacy.stockreceipt",
+  "pk": 4,
+  "fields": {
+    "medicine": 1,
+    "batch_number": "PCM002",
+    "quantity_received": 5,
+    "purchase_price": "100.00",
+    "expiry_date": "2028-12-31",
+    "received_at": "2026-12-10T09:30:51.018Z"
+  }
+},
+{
+  "model": "pharmacy.stockreceipt",
+  "pk": 5,
+  "fields": {
+    "medicine": 5,
+    "batch_number": "VCT-001",
+    "quantity_received": 10,
+    "purchase_price": "40.00",
+    "expiry_date": "2027-12-31",
+    "received_at": "2026-12-10T10:11:49.683Z"
+  }
+},
+{
+  "model": "pharmacy.stockreceipt",
+  "pk": 6,
+  "fields": {
+    "medicine": 4,
+    "batch_number": "FLG-2607",
+    "quantity_received": 5,
+    "purchase_price": "50.00",
+    "expiry_date": "2027-12-31",
+    "received_at": "2026-12-10T10:11:49.689Z"
+  }
+},
+{
+  "model": "pharmacy.stockreceipt",
+  "pk": 7,
+  "fields": {
+    "medicine": 7,
+    "batch_number": "OMP-2601",
+    "quantity_received": 10,
+    "purchase_price": "200.00",
+    "expiry_date": "2028-12-31",
+    "received_at": "2026-12-12T04:39:12.991Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 1,
+  "fields": {
+    "medicine": 1,
+    "movement_type": "SOLD",
+    "quantity": 5,
+    "notes": "Sale #1",
+    "created_at": "2026-12-05T12:16:47.139Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 2,
+  "fields": {
+    "medicine": 2,
+    "movement_type": "SOLD",
+    "quantity": 2,
+    "notes": "Sale #1",
+    "created_at": "2026-12-05T12:18:55.184Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 3,
+  "fields": {
+    "medicine": 1,
+    "movement_type": "SOLD",
+    "quantity": 2,
+    "notes": "Sale #4",
+    "created_at": "2026-12-07T04:59:39.137Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 4,
+  "fields": {
+    "medicine": 2,
+    "movement_type": "SOLD",
+    "quantity": 1,
+    "notes": "Sale #4",
+    "created_at": "2026-12-07T04:59:39.138Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 5,
+  "fields": {
+    "medicine": 1,
+    "movement_type": "RECEIVED",
+    "quantity": 20,
+    "notes": "Stock received. Batch: BATCH-TEST-001",
+    "created_at": "2026-12-07T07:01:16.727Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 6,
+  "fields": {
+    "medicine": 1,
+    "movement_type": "RECEIVED",
+    "quantity": 10,
+    "notes": "Stock received. Batch: BATCH-TEST-002",
+    "created_at": "2026-12-07T14:05:31.857Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 7,
+  "fields": {
+    "medicine": 1,
+    "movement_type": "SOLD",
+    "quantity": 2,
+    "notes": "Sale #5",
+    "created_at": "2026-12-07T16:40:59.714Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 8,
+  "fields": {
+    "medicine": 2,
+    "movement_type": "SOLD",
+    "quantity": 1,
+    "notes": "Sale #5",
+    "created_at": "2026-12-07T16:40:59.715Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 9,
+  "fields": {
+    "medicine": 3,
+    "movement_type": "SOLD",
+    "quantity": 1,
+    "notes": "Sale #6",
+    "created_at": "2026-12-08T05:42:44.736Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 10,
+  "fields": {
+    "medicine": 4,
+    "movement_type": "SOLD",
+    "quantity": 5,
+    "notes": "Sale #6",
+    "created_at": "2026-12-08T05:42:44.738Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 11,
+  "fields": {
+    "medicine": 1,
+    "movement_type": "SOLD",
+    "quantity": 6,
+    "notes": "Sale #7",
+    "created_at": "2026-12-08T05:55:09.380Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 12,
+  "fields": {
+    "medicine": 4,
+    "movement_type": "SOLD",
+    "quantity": 4,
+    "notes": "Sale #8",
+    "created_at": "2026-12-08T07:08:39.753Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 13,
+  "fields": {
+    "medicine": 1,
+    "movement_type": "RECEIVED",
+    "quantity": 5,
+    "notes": "Stock received. Batch: PCM002",
+    "created_at": "2026-12-10T09:30:51.024Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 14,
+  "fields": {
+    "medicine": 5,
+    "movement_type": "RECEIVED",
+    "quantity": 10,
+    "notes": "Stock received. Batch: VCT-001",
+    "created_at": "2026-12-10T10:11:49.693Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 15,
+  "fields": {
+    "medicine": 4,
+    "movement_type": "RECEIVED",
+    "quantity": 5,
+    "notes": "Stock received. Batch: FLG-2607",
+    "created_at": "2026-12-10T10:11:49.695Z"
+  }
+},
+{
+  "model": "pharmacy.stockmovement",
+  "pk": 16,
+  "fields": {
+    "medicine": 7,
+    "movement_type": "RECEIVED",
+    "quantity": 10,
+    "notes": "Stock received. Batch: OMP-2601",
+    "created_at": "2026-12-12T04:39:12.997Z"
+  }
+},
+{
+  "model": "pharmacy.customer",
+  "pk": 1,
+  "fields": {
+    "name": "Jane Wanjiku",
+    "phone": "0712345678",
+    "email": "jane@example.com",
+    "created_at": "2026-12-08T07:29:31.548Z"
+  }
+},
+{
+  "model": "pharmacy.customer",
+  "pk": 9,
+  "fields": {
+    "name": "John Muema",
+    "phone": "0705121645",
+    "email": "john@test.com",
+    "created_at": "2026-12-08T12:47:12.945Z"
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 1,
+  "fields": {
+    "customer": null,
+    "total_amount": "0.00",
+    "payment_method": "CASH",
+    "payment_status": "PAID",
+    "created_at": "2026-12-05T12:13:42.064Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 2,
+  "fields": {
+    "customer": null,
+    "total_amount": "0.00",
+    "payment_method": "CASH",
+    "payment_status": "PAID",
+    "created_at": "2026-12-05T17:42:25.001Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 3,
+  "fields": {
+    "customer": null,
+    "total_amount": "0.00",
+    "payment_method": "CASH",
+    "payment_status": "PENDING",
+    "created_at": "2026-12-05T18:37:52.469Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 4,
+  "fields": {
+    "customer": null,
+    "total_amount": "190.00",
+    "payment_method": "CASH",
+    "payment_status": "PAID",
+    "created_at": "2026-12-07T04:59:39.135Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 5,
+  "fields": {
+    "customer": null,
+    "total_amount": "190.00",
+    "payment_method": "CASH",
+    "payment_status": "PAID",
+    "created_at": "2026-12-07T16:40:59.708Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 6,
+  "fields": {
+    "customer": null,
+    "total_amount": "960.00",
+    "payment_method": "CASH",
+    "payment_status": "PAID",
+    "created_at": "2026-12-08T05:42:44.731Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 7,
+  "fields": {
+    "customer": null,
+    "total_amount": "420.00",
+    "payment_method": "CASH",
+    "payment_status": "PAID",
+    "created_at": "2026-12-08T05:55:09.373Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 8,
+  "fields": {
+    "customer": null,
+    "total_amount": "720.00",
+    "payment_method": "CASH",
+    "payment_status": "PAID",
+    "created_at": "2026-12-08T07:08:39.747Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 9,
+  "fields": {
+    "customer": null,
+    "total_amount": "5800.00",
+    "payment_method": "MPESA",
+    "payment_status": "PENDING",
+    "created_at": "2026-12-12T04:42:17.688Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 10,
+  "fields": {
+    "customer": null,
+    "total_amount": "350.00",
+    "payment_method": "MPESA",
+    "payment_status": "PENDING",
+    "created_at": "2026-12-12T06:11:17.090Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 11,
+  "fields": {
+    "customer": null,
+    "total_amount": "150.00",
+    "payment_method": "MPESA",
+    "payment_status": "PENDING",
+    "created_at": "2026-12-12T06:25:56.245Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 12,
+  "fields": {
+    "customer": null,
+    "total_amount": "5800.00",
+    "payment_method": "MPESA",
+    "payment_status": "PENDING",
+    "created_at": "2026-12-14T06:20:08.939Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 13,
+  "fields": {
+    "customer": null,
+    "total_amount": "1080.00",
+    "payment_method": "MPESA",
+    "payment_status": "PENDING",
+    "created_at": "2026-12-14T06:28:46.599Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.sale",
+  "pk": 14,
+  "fields": {
+    "customer": null,
+    "total_amount": "180.00",
+    "payment_method": "MPESA",
+    "payment_status": "PENDING",
+    "created_at": "2026-12-14T06:34:33.035Z",
+    "mpesa_checkout_request_id": null
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 1,
+  "fields": {
+    "sale": 1,
+    "medicine": 1,
+    "quantity": 5,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 2,
+  "fields": {
+    "sale": 1,
+    "medicine": 2,
+    "quantity": 2,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 3,
+  "fields": {
+    "sale": 4,
+    "medicine": 1,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 4,
+  "fields": {
+    "sale": 4,
+    "medicine": 2,
+    "quantity": 1,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 5,
+  "fields": {
+    "sale": 5,
+    "medicine": 1,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 6,
+  "fields": {
+    "sale": 5,
+    "medicine": 2,
+    "quantity": 1,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 7,
+  "fields": {
+    "sale": 6,
+    "medicine": 3,
+    "quantity": 1,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 8,
+  "fields": {
+    "sale": 6,
+    "medicine": 4,
+    "quantity": 5,
+    "unit_price": "180.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 9,
+  "fields": {
+    "sale": 7,
+    "medicine": 1,
+    "quantity": 6,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 10,
+  "fields": {
+    "sale": 8,
+    "medicine": 4,
+    "quantity": 4,
+    "unit_price": "180.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 11,
+  "fields": {
+    "sale": 9,
+    "medicine": 7,
+    "quantity": 20,
+    "unit_price": "290.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 12,
+  "fields": {
+    "sale": 10,
+    "medicine": 1,
+    "quantity": 5,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 13,
+  "fields": {
+    "sale": 11,
+    "medicine": 2,
+    "quantity": 3,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 14,
+  "fields": {
+    "sale": 12,
+    "medicine": 7,
+    "quantity": 20,
+    "unit_price": "290.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 15,
+  "fields": {
+    "sale": 13,
+    "medicine": 4,
+    "quantity": 6,
+    "unit_price": "180.00"
+  }
+},
+{
+  "model": "pharmacy.saleitem",
+  "pk": 16,
+  "fields": {
+    "sale": 14,
+    "medicine": 4,
+    "quantity": 1,
+    "unit_price": "180.00"
+  }
+}
+]
